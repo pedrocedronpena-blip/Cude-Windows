@@ -1,83 +1,70 @@
-# Este Cude está más actualizado
+<div align="center">
 
-Aplicación de escritorio para Mac con todas tus IAs juntas y un agente de código gratuito. Es la versión nueva de Cude: sustituye a la anterior, que dependía de un motor con facturación. Aquí no hace falta pagar nada para programar.
+<img src="assets/icon.svg" width="96" alt="Cude">
 
-## La arquitectura
+# Cude para Windows
 
-- **Muse — la IA principal.** Tu agente personal (muse.ai) dentro de la app, con tu cuenta y tu memoria.
-- **OpenCode — el repositorio/agente de código principal.** Código abierto (licencia MIT), gratuito, con modelos gratuitos incluidos sin cuenta ni clave (con límites diarios). Es el motor por defecto de la pestaña Cude: abre la carpeta de un proyecto, explora y edita archivos, tiene terminal y le pides cosas en español.
-- **Gemini — la segunda IA.** Pestaña propia con gemini.google.com dentro de la app. Además, si tienes clave de Gemini, puedes guardarla cifrada en Ajustes y usar sus modelos dentro de OpenCode.
-- **Claude — la tercera IA.** Pestaña propia con claude.ai dentro de la app. Con clave de Anthropic opcional, sus modelos también quedan disponibles dentro de OpenCode.
-- **Claude Code — el segundo repositorio/agente, opcional.** Motor alternativo seleccionable en Cude para cuando tengas licencia de Claude. Si no está instalado o no tienes licencia, la app lo dice claramente y no bloquea nada: OpenCode sigue trabajando.
-- **Obsidian — donde se guarda todo.** Cada sesión de código (OpenCode o Claude Code) se guarda automáticamente en tu bóveda, y desde cualquier pestaña de IA puedes guardar notas rápidas. Además, la bóveda se sincroniza sola cada noche.
+**Todas tus IAs juntas en una app de escritorio, con un agente de código gratuito.**
 
-Claves opcionales para OpenCode (Gemini, Anthropic/Claude, Groq, OpenRouter): se guardan cifradas en tu Mac y nunca se escriben en la bóveda. Sin ninguna clave, Cude funciona con los modelos gratuitos de OpenCode.
+![Versión](https://img.shields.io/badge/versión-2.1.0-blue)
+![Sistema](https://img.shields.io/badge/sistema-Windows-0078d4)
+![Licencia](https://img.shields.io/badge/licencia-MIT-green)
+![Electron](https://img.shields.io/badge/Electron-app-47848f)
 
-## Puesta en marcha en tu Mac (una sola vez)
+¿Tienes Mac? Tu versión es **[Cude para Mac](https://github.com/pedrocedronpena-blip/Cude-Mac)**.
 
-1. Instala **Node.js LTS** desde https://nodejs.org (si no lo tienes).
-2. Descarga el código (botón verde **Code → Download ZIP**) y descomprímelo donde quieras, por ejemplo en Documentos.
-3. Abre la **Terminal**, entra en la carpeta y arranca:
+</div>
 
-   ```bash
-   cd ~/Documents/este-cude-esta-mas-actualizado
-   npm install
-   npm start
-   ```
+## Qué es Cude
 
-4. Instala **OpenCode** (una vez). Puedes hacerlo desde la propia app, en **Ajustes → Instalar OpenCode**, o desde la Terminal:
+| Pestaña | Para qué |
+|---|---|
+| **Muse** | Tu agente personal de Muse, con tu cuenta y tu memoria |
+| **Cude** | Código con **OpenCode**, agente gratuito con modelos incluidos, sin clave |
+| **Gemini** | La segunda IA |
+| **Claude** | La tercera IA |
+| **Obsidian** | Todo lo hecho se guarda en tu bóveda, con sincronización nocturna |
+| **Ajustes** | Motores, modelos y claves opcionales cifradas |
 
-   ```bash
-   curl -fsSL https://opencode.ai/v2/install | bash
-   ```
+Claude Code es opcional: si tienes licencia, también puedes usarlo como motor; si no, Cude funciona igual con OpenCode. Sin Ollama y sin pagar nada para programar.
 
-   No necesita cuenta ni clave: trae modelos gratuitos incluidos, con límites diarios. El modelo por defecto es `opencode/deepseek-v4.1-flash-free`; la lista de modelos gratuitos cambia con el tiempo, así que en Cude el modelo se puede escribir o elegir de la lista.
+## Instalación en Windows
 
-5. En las pestañas **Muse**, **Gemini** y **Claude**, entra con tus cuentas como en la web. Las sesiones se quedan guardadas en la app.
+1. **Ruta corta, importante:** descomprime en `C:\Cude`, no dentro de Descargas ni de carpetas profundas. Windows corta las rutas demasiado largas.
+2. Si descargas la app ya hecha, doble clic en **`Muse Desktop.exe`**. Si SmartScreen avisa porque no va firmada: **Más información → Ejecutar de todas formas**.
+3. Si descargas el código: instala **Node.js LTS** desde https://nodejs.org y haz doble clic en **`INICIAR-CUDE.bat`**.
+4. En **Ajustes**, pulsa **Instalar OpenCode**. En Windows se instala con `npm install -g @opencode/cli`, sin cuenta ni clave.
+5. Entra en Muse, Gemini y Claude con tus cuentas; las sesiones quedan guardadas en la app.
 
-## Cómo se usa Cude
+Guía completa en [README-WINDOWS.md](README-WINDOWS.md).
 
-1. Pulsa **Abrir carpeta…** y elige tu proyecto.
-2. A la izquierda ves los archivos; clic para abrirlos en el editor. Guardas con **⌘S**. Abajo tienes una terminal del proyecto y el botón **Estado git**.
-3. A la derecha elige el motor (**OpenCode** por defecto; **Claude Code** opcional) y el modelo.
-4. Escribe qué quieres —«crea una web de…», «busca errores y arréglalos», «añade tests»— y pulsa **Que lo haga Cude** (o ⌘+Enter). La salida se ve en directo y puedes pulsar **Detener**.
-5. **Permitir cambios** desmarcado = modo plan: Cude solo lee, analiza y propone, sin tocar archivos. Marcado = puede editar y ejecutar.
+## Código con Cude
 
-## Obsidian: todo guardado
+Abre la carpeta de un proyecto, edita archivos (guardar con **Ctrl+S**), usa la terminal del proyecto y pídele cosas a OpenCode en español: crear, arreglar, probar, mejorar. Sin marcar «Permitir que edite archivos», solo lee y responde.
 
-- **Sesiones automáticas:** cada ejecución de Cude guarda una nota en `03-Herramientas-IA/Cude/Sesiones/AAAA-MM-DD-HHMM-<motor>.md` de tu bóveda, con fecha, motor, modelo, proyecto, petición, salida, código de salida y archivos modificados (si la carpeta es un repositorio git). Las claves nunca se escriben en las notas.
-- **Notas rápidas:** en las pestañas Muse, Gemini y Claude, el botón **Guardar nota en Obsidian** te lleva a la pestaña Obsidian para guardar título y texto en `03-Herramientas-IA/Cude/Notas/`.
-- Para que el registro funcione, elige la carpeta de tu bóveda en la pestaña **Obsidian**. Si no está configurada, la app avisa y no pasa nada.
+## Bóveda de Obsidian
 
-### Sincronización nocturna de la bóveda
-
-1. **22:30** — tu Muse sube `Muse-boveda-actualizada.zip` a la carpeta privada **Muse-Boveda-Sync** de tu Google Drive.
-2. **Google Drive para Mac** descarga ese zip a tu Mac automáticamente.
-3. **23:00** — Cude recoge el zip, comprueba que dentro hay una bóveda válida, guarda una copia de seguridad fechada de tu bóveda actual (conserva solo las 3 últimas) y sustituye el contenido de tu carpeta de bóveda por el nuevo, sin cambiar la carpeta que Obsidian tiene abierta.
-
-En la pestaña **Obsidian** eliges la carpeta de tu bóveda, la carpeta `Muse-Boveda-Sync` de Drive (o el zip) y la hora de recogida. Con **Sincronizar bóveda ahora** puedes probarlo al momento. Si Cude está cerrado a la hora fijada, sincroniza al abrirlo; si el zip aún no ha bajado, reintenta a los 10 minutos; si algo falla, tu bóveda queda como estaba.
+Pon tu bóveda también en ruta corta, por ejemplo `C:\Muse\Muse`. Cada sesión y nota se guarda en `03-Herramientas-IA\Cude\`. Además, Cude puede recoger cada noche a las **23:00** la bóveda actualizada desde la carpeta privada `Muse-Boveda-Sync` de Google Drive: comprueba el zip, guarda copia de seguridad fechada (conserva las 3 últimas) y sustituye el contenido sin cambiar la carpeta que Obsidian tiene abierta. Déjalo abierto o minimizado por la noche.
 
 ## Privacidad
 
-- Sin claves guardadas, no hay facturación de ningún tipo: mandan los modelos gratuitos de OpenCode. Ojo: algunos modelos gratuitos pueden usar los datos para mejorar el modelo durante su periodo gratuito; el modelo por defecto elegido es de retención cero según la documentación de OpenCode.
-- Las claves opcionales se cifran con el llavero de macOS y solo se usan para lanzar OpenCode o Claude Code en tu Mac.
-- Cude solo escribe dentro de la carpeta que abras y en tu bóveda (sesiones, notas y sincronización).
+Las claves opcionales (Gemini, Anthropic, Groq, OpenRouter) se guardan **cifradas en tu Windows** y nunca se escriben en la bóveda ni en este repositorio. Sin claves, mandan los modelos gratuitos de OpenCode.
 
-## Crear la app .app instalable (opcional)
+## Vídeos
 
-```bash
+- [Cude actualizado: Muse, OpenCode, Gemini, Claude y Obsidian](https://youtu.be/7N18T_LP1hg)
+- [El Cude original](https://youtu.be/zUrk621HmJg)
+
+## Crear el instalador
+
+En PowerShell, dentro de `C:\Cude`:
+
+```powershell
 npm run dist
 ```
 
-Genera un `.dmg` y un `.zip` en `dist/`. Como no va firmado con certificado de Apple, la primera vez macOS puede pedir abrirlo con clic derecho → **Abrir**. Para uso diario basta con `npm start`. Sin instaladores `.command`.
+Genera en `dist\` un instalador NSIS y un zip con la app.
 
-## Estructura
+---
 
-- `main.js` — proceso principal: ventana, archivos, terminal, motores de código y temporizador de la bóveda.
-- `cude-core.js` — lógica de motores (OpenCode/Claude Code) y registro en Obsidian, sin secretos.
-- `vault-sync.js` — sincronización segura de la bóveda: validación del zip, copia de seguridad y sustitución.
-- `preload.js` — puente seguro entre la interfaz y el sistema.
-- `renderer/` — la interfaz (Muse, Cude, Gemini, Claude, Obsidian y Ajustes).
-- `tests/` — pruebas (`npm test`) y comprobación de sintaxis (`npm run check`).
-
-Versión 2.0.0. Hecho para Mac.
+Proyecto personal de [MuseIAvideosMaker](https://www.youtube.com/@MuseIAvideosMaker). No es un producto oficial de Meta. Licencia MIT.

@@ -95,7 +95,7 @@
             <div class="panel-title">
               <span id="editor-file">Sin archivo</span>
               <span id="editor-dirty" class="dirty" hidden>● sin guardar</span>
-              <button id="save-file" class="btn small" disabled>Guardar (⌘S)</button>
+              <button id="save-file" class="btn small" disabled>Guardar (Ctrl+S)</button>
             </div>
             <textarea id="editor" spellcheck="false" placeholder="Elige un archivo de la izquierda para verlo y editarlo aquí."></textarea>
             <div id="terminal">
@@ -173,7 +173,7 @@
         </div>
         <div class="settings-card" id="vault-card">
           <h2>Bóveda y sincronización nocturna</h2>
-          <p>Cada noche, tu Muse sube la bóveda actualizada a la carpeta privada <strong>Muse-Boveda-Sync</strong> de Google Drive a las 22:30. Google Drive para Mac la descarga a tu Mac y Cude la recoge a la hora que elijas, guarda una copia de seguridad de tu bóveda actual y la sustituye por la nueva, sin cambiar la carpeta que Obsidian tiene abierta.</p>
+          <p>Cada noche, tu Muse sube la bóveda actualizada a la carpeta privada <strong>Muse-Boveda-Sync</strong> de Google Drive a las 22:30. Google Drive para escritorio la descarga a tu ordenador y Cude la recoge a la hora que elijas, guarda una copia de seguridad de tu bóveda actual y la sustituye por la nueva, sin cambiar la carpeta que Obsidian tiene abierta.</p>
           <label class="check"><input type="checkbox" id="vault-sync-enabled" checked> Sincronización nocturna activada</label>
           <div class="vault-field">
             <span>Carpeta de tu bóveda local</span>
@@ -196,7 +196,7 @@
             <button class="btn ghost" id="sync-vault-now">Sincronizar bóveda ahora</button>
           </div>
           <p id="vault-status" class="tiny">Todavía no se ha sincronizado desde Cude.</p>
-          <p class="tiny">Antes de sustituir nada, Cude comprueba que el zip contiene una bóveda válida y deja una copia fechada junto a la tuya; conserva solo las 3 últimas. Si Cude está cerrado a esa hora, sincroniza al abrirlo. Necesitas Google Drive para Mac con la misma cuenta donde Muse sube el zip.</p>
+          <p class="tiny">Antes de sustituir nada, Cude comprueba que el zip contiene una bóveda válida y deja una copia fechada junto a la tuya; conserva solo las 3 últimas. Si Cude está cerrado a esa hora, sincroniza al abrirlo. Necesitas Google Drive para escritorio con la misma cuenta donde Muse sube el zip.</p>
         </div>
       </section>
 
@@ -207,10 +207,10 @@
         <div class="settings-card">
           <h2>1 · OpenCode (motor principal, gratuito)</h2>
           <p>OpenCode es el agente de código de código abierto (MIT) que lleva Cude. Trae modelos gratuitos incluidos, sin cuenta ni clave, con límites diarios. Se instala una vez con su instalador oficial:</p>
-          <code class="cmd">curl -fsSL https://opencode.ai/v2/install | bash</code>
+          <code class="cmd" id="opencode-install-cmd">curl -fsSL https://opencode.ai/v2/install | bash</code>
           <div class="row">
             <button class="btn primary" id="install-opencode">Instalar OpenCode</button>
-            <button class="btn ghost" data-copy="curl -fsSL https://opencode.ai/v2/install | bash">Copiar comando</button>
+            <button class="btn ghost" id="copy-opencode-cmd" data-copy="curl -fsSL https://opencode.ai/v2/install | bash">Copiar comando</button>
             <button class="btn ghost" id="check-again">Comprobar otra vez</button>
           </div>
           <pre id="install-out" class="install-out" hidden></pre>
@@ -231,7 +231,7 @@
         </div>
         <div class="settings-card">
           <h2>3 · Claves opcionales para OpenCode</h2>
-          <p>Solo si quieres usar tus propios proveedores dentro de OpenCode: Gemini (segunda IA), Claude/Anthropic (tercera IA), Groq u OpenRouter. Se guardan cifradas en tu Mac y nunca se escriben en la bóveda. Sin claves, mandan los modelos gratuitos.</p>
+          <p>Solo si quieres usar tus propios proveedores dentro de OpenCode: Gemini (segunda IA), Claude/Anthropic (tercera IA), Groq u OpenRouter. Se guardan cifradas en tu ordenador y nunca se escriben en la bóveda. Sin claves, mandan los modelos gratuitos.</p>
           <div class="key-grid" id="key-grid"></div>
           <p id="key-status" class="tiny"></p>
         </div>

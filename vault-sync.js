@@ -86,10 +86,22 @@ function assertSafeVaultPath(vaultPath) {
   return resolved;
 }
 
+async function listZipEntries(zipPath) {
+  if (process.platform === 'win32') {
+    const script = 'Add-Type -AssemblyName System.IO.Compression.FileSystem; ' +
+      '$zip = [System.IO.Compression.ZipFile]::OpenRead($env:CUDE_ZIP_PATH); ' +
+      'try { $zip.Entries | ForEach-Object { $_.FullName } } finally { $zip.Dispose() }';
+    return execFilePromise('powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-Command', script],
+      { timeout: 120000, env: { ...process.env, CUDE_ZIP_PATH: zipPath } });
+  }
+  return execFilePromise('unzip', ['-Z1', zipPath], { timeout: 60000 });
+}
+
 async function assertZipEntriesSafe(zipPath) {
-  // unzip viene con macOS. Revisamos los nombres antes de extraer para que
-  // ningún archivo del zip pueda escribir fuera de la carpeta temporal.
-  const listing = await execFilePromise('unzip', ['-Z1', zipPath], { timeout: 60000 });
+  // Revisamos los nombres antes de extraer para que ningún archivo del
+  // zip pueda escribir fuera de la carpeta temporal.
+  const listing = await listZipEntries(zipPath);
   if (!listing.ok) {
     throw new Error('El zip de la bóveda no se pudo leer. Puede que Google Drive aún lo esté descargando.');
   }
@@ -97,7 +109,7 @@ async function assertZipEntriesSafe(zipPath) {
   if (!entries.length) throw new Error('El zip de la bóveda está vacío.');
   for (const entry of entries) {
     const normalized = entry.replace(/\\/g, '/');
-    if (normalized.startsWith('/') || normalized.split('/').includes('..')) {
+    if (normalized.startsWith('/') || /^[a-zA-Z]:/.test(normalized) || normalized.split('/').includes('..')) {
       throw new Error('El zip contiene rutas no seguras y no se ha tocado tu bóveda.');
     }
   }
@@ -107,11 +119,16 @@ async function assertZipEntriesSafe(zipPath) {
 async function extractZip(zipPath, destination) {
   await fsp.mkdir(destination, { recursive: true });
   const attempts = process.platform === 'darwin'
-    ? [['ditto', ['-x', '-k', zipPath, destination]], ['unzip', ['-q', '-o', zipPath, '-d', destination]]]
-    : [['unzip', ['-q', '-o', zipPath, '-d', destination]]];
+    ? [['ditto', ['-x', '-k', zipPath, destination], {}], ['unzip', ['-q', '-o', zipPath, '-d', destination], {}]]
+    : process.platform === 'win32'
+      ? [['powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-Command',
+           'Expand-Archive -LiteralPath $env:CUDE_ZIP_PATH -DestinationPath $env:CUDE_ZIP_DEST -Force'],
+          { env: { ...process.env, CUDE_ZIP_PATH: zipPath, CUDE_ZIP_DEST: destination } }]]
+      : [['unzip', ['-q', '-o', zipPath, '-d', destination], {}]];
   let lastError = '';
-  for (const [command, args] of attempts) {
-    const result = await execFilePromise(command, args);
+  for (const [command, args, extraOptions] of attempts) {
+    const result = await execFilePromise(command, args, extraOptions);
     if (result.ok) return;
     lastError = (result.stderr || result.error || '').trim();
     await fsp.rm(destination, { recursive: true, force: true });

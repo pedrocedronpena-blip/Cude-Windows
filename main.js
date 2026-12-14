@@ -135,11 +135,53 @@ async function buildTree(root, dir, depth, counter) {
 
 function binaryCandidates(name) {
   const home = os.homedir();
+  if (process.platform === 'win32') {
+    const appData = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
+    const localAppData = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+    const knownWin = {
+      opencode: [
+        process.env.OPENCODE_BIN,
+        path.join(home, '.opencode', 'bin', 'opencode.exe'),
+        path.join(appData, 'npm', 'opencode.cmd'),
+        path.join(localAppData, 'Programs', 'opencode', 'opencode.exe'),
+        path.join(home, 'scoop', 'shims', 'opencode.exe')
+      ],
+      claude: [
+        process.env.CLAUDE_BIN,
+        path.join(home, '.local', 'bin', 'claude.exe'),
+        path.join(appData, 'npm', 'claude.cmd'),
+        path.join(home, 'scoop', 'shims', 'claude.exe')
+      ]
+    }[name] || [];
+    return knownWin.filter(Boolean);
+  }
   const known = {
     opencode: [process.env.OPENCODE_BIN, path.join(home, '.opencode', 'bin', 'opencode')],
     claude: [process.env.CLAUDE_BIN, path.join(home, '.local', 'bin', 'claude'), path.join(home, '.claude', 'local', 'claude')]
   }[name] || [];
   return [...known, `/opt/homebrew/bin/${name}`, `/usr/local/bin/${name}`].filter(Boolean);
+}
+
+/* En Windows, los lanzadores .cmd/.bat de npm no se pueden ejecutar
+   directamente con spawn: hay que pasar por cmd.exe con los argumentos
+   entrecomillados. */
+function quoteWinArg(arg) {
+  const text = String(arg);
+  if (!/[\s"&|<>^%]/.test(text)) return text;
+  return '"' + text.replace(/"/g, '\\"') + '"';
+}
+
+function spawnBinary(binary, args, options = {}) {
+  if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(binary)) {
+    const line = [quoteWinArg(binary), ...args.map(quoteWinArg)].join(' ');
+    return spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', line], options);
+  }
+  if (process.platform === 'win32' && !/[\\/]/.test(binary)) {
+    // Nombre suelto (opencode, claude, git): que lo resuelva el PATH de Windows.
+    const line = [binary, ...args.map(quoteWinArg)].join(' ');
+    return spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', line], options);
+  }
+  return spawn(binary, args, options);
 }
 
 function findBinary(name) {
@@ -162,7 +204,15 @@ async function detectEngine(engine) {
 
 function execFilePromise(file, args, options = {}) {
   return new Promise((resolve) => {
-    execFile(file, args, { timeout: 15000, maxBuffer: 4 * 1024 * 1024, ...options }, (error, stdout, stderr) => {
+    const needsShell = process.platform === 'win32' && (/\.(cmd|bat)$/i.test(file) || !/[\\/]/.test(file));
+    const run = needsShell
+      ? (cb) => {
+          const line = [quoteWinArg(file), ...args.map(quoteWinArg)].join(' ');
+          execFile(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', line],
+            { timeout: 15000, maxBuffer: 4 * 1024 * 1024, ...options }, cb);
+        }
+      : (cb) => execFile(file, args, { timeout: 15000, maxBuffer: 4 * 1024 * 1024, ...options }, cb);
+    run((error, stdout, stderr) => {
       resolve({
         ok: !error,
         code: error && typeof error.code === 'number' ? error.code : 0,
@@ -341,14 +391,17 @@ ipcMain.handle('engines:status', async () => ({
 let installProcess = null;
 ipcMain.handle('opencode:install', async (event) => {
   if (installProcess) return { ok: false, message: 'La instalación de OpenCode ya está en marcha.' };
-  const command = 'curl -fsSL https://opencode.ai/v2/install | bash';
+  const isWin = process.platform === 'win32';
+  const command = isWin ? 'npm install -g @opencode/cli' : 'curl -fsSL https://opencode.ai/v2/install | bash';
   return new Promise((resolve) => {
     const send = (text) => {
       if (!event.sender.isDestroyed()) event.sender.send('opencode:installOutput', { text });
     };
     send(`$ ${command}
 `);
-    installProcess = spawn('/bin/bash', ['-lc', command], { env: process.env });
+    installProcess = isWin
+      ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', command], { env: process.env })
+      : spawn('/bin/bash', ['-lc', command], { env: process.env });
     installProcess.stdout.on('data', (chunk) => send(chunk.toString()));
     installProcess.stderr.on('data', (chunk) => send(chunk.toString()));
     installProcess.on('error', (error) => {
@@ -407,7 +460,7 @@ ipcMain.handle('cude:run', async (event, options) => {
     const shownArgs = args.slice(0, -1).join(' ');
     send('system', `$ ${engine === 'claude-code' ? 'claude' : 'opencode'} ${shownArgs} "<tu petición>"
 `);
-    cudeProcess = spawn(status.binary, args, { cwd: root, env });
+    cudeProcess = spawnBinary(status.binary, args, { cwd: root, env });
     cudeProcess.stdout.on('data', (chunk) => send('stdout', chunk.toString()));
     cudeProcess.stderr.on('data', (chunk) => send('stderr', chunk.toString()));
     let finished = false;
@@ -512,7 +565,7 @@ ipcMain.handle('settings:save', async (_event, incoming = {}) => {
       const value = incoming.providerKeys[provider];
       if (typeof value === 'string' && value.trim()) {
         if (!safeStorage.isEncryptionAvailable()) {
-          throw new Error('macOS no dejó cifrar la clave en este equipo. Puedes seguir con los modelos gratuitos de OpenCode, sin clave.');
+          throw new Error('El sistema no dejó cifrar la clave en este equipo. Puedes seguir con los modelos gratuitos de OpenCode, sin clave.');
         }
         next.providerKeysEncrypted[provider] = safeStorage.encryptString(value.trim()).toString('base64');
       }

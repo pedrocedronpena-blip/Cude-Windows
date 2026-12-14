@@ -113,8 +113,24 @@ window.cude.onInstallOutput(({ text }) => {
   out.textContent += text;
   out.scrollTop = out.scrollHeight;
 });
+const IS_WINDOWS = /Win/i.test(navigator.platform || navigator.userAgent || '');
+const OPENCODE_INSTALL_CMD = IS_WINDOWS ? 'npm install -g @opencode/cli' : 'curl -fsSL https://opencode.ai/v2/install | bash';
+(function adaptPlatformTexts() {
+  const cmd = document.querySelector('#opencode-install-cmd');
+  if (cmd) cmd.textContent = OPENCODE_INSTALL_CMD;
+  const copyBtn = document.querySelector('#copy-opencode-cmd');
+  if (copyBtn) copyBtn.dataset.copy = OPENCODE_INSTALL_CMD;
+  if (IS_WINDOWS) {
+    const vault = document.querySelector('#vault-path');
+    if (vault) vault.placeholder = 'C:\\Muse\\Muse';
+    const drive = document.querySelector('#vault-drive-path');
+    if (drive) drive.placeholder = 'G:\\Mi unidad\\Muse-Boveda-Sync';
+    document.querySelectorAll('.platform-name').forEach((el) => { el.textContent = 'Windows'; });
+  }
+})();
+
 $('#install-opencode').addEventListener('click', async () => {
-  const ok = confirm('Se ejecutará el instalador oficial de OpenCode en tu Mac:\n\ncurl -fsSL https://opencode.ai/v2/install | bash\n\n¿Seguimos?');
+  const ok = confirm(`Se ejecutará el instalador oficial de OpenCode en tu ordenador:\n\n${OPENCODE_INSTALL_CMD}\n\n¿Seguimos?`);
   if (!ok) return;
   const button = $('#install-opencode');
   button.disabled = true;
@@ -194,7 +210,7 @@ async function openFile(file, row) {
     state.currentFile = result.path;
     state.dirty = false;
     $('#editor').value = result.content;
-    $('#editor-file').textContent = result.path.split('/').pop();
+    $('#editor-file').textContent = result.path.split(/[\\/]/).pop();
     $('#editor-dirty').hidden = true;
     $('#save-file').disabled = false;
     document.querySelectorAll('.tree .node.selected').forEach((n) => n.classList.remove('selected'));
@@ -440,7 +456,7 @@ $('#save-settings').addEventListener('click', async () => {
     const result = await persistSettings();
     state.settings.savedKeys = result.savedKeys || state.settings.savedKeys;
     renderKeyGrid();
-    $('#save-status').textContent = 'Ajustes guardados. Las claves quedan cifradas en tu Mac.';
+    $('#save-status').textContent = 'Ajustes guardados. Las claves quedan cifradas en tu ordenador.';
     $('#save-status').className = 'tiny ok';
   } catch (error) {
     $('#save-status').textContent = String(error.message || error);
